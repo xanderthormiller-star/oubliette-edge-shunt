@@ -1,0 +1,26 @@
+{
+  "name": "oubliette-edge-shunt",
+  "version": "1.0.0",
+  "description": "Oubliette Layer-0 / Layer-1 edge security router and silent shunt for Cloudflare Workers",
+  "license": "MIT",
+  "type": "module",
+  "main": "worker.js",
+  "scripts": {
+    "test": "node --check worker.js && node --test test/worker.test.mjs",
+    "check": "node --check worker.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "start:local": "node local_worker_server.mjs"
+  },
+  "keywords": [
+    "oubliette",
+    "cloudflare-workers",
+    "edge-security",
+    "api-security",
+    "deception",
+    "sisu"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

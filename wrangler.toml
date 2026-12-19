@@ -1,0 +1,47 @@
+# Oubliette Architecture — SiSu Cloudflare Worker Edge Shunt Configuration
+# Production Deploy via Wrangler: `npx wrangler deploy`
+# Local Dev Deploy via Wrangler:  `npx wrangler deploy --env local`
+
+name = "oubliette-edge-shunt"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Optional: pin your Cloudflare account ID and custom route/domain for production
+# account_id = "<your-cloudflare-account-id>"
+# routes = [
+#   { pattern = "api.example.com/*", custom_domain = false }
+# ]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+# Centralised SiSu Layer-1 Sandbox URL
+SANDBOX_URL = "https://sandbox.getoubliette.com"
+# Optional explicit Layer-0 upstream origin URL (leave unset to forward to Cloudflare zone origin)
+# ORIGIN_URL = "https://api.example.com"
+# Health, discovery, and auth-bootstrap routes passed straight to Layer 0 without trapping
+PASS_THROUGH_PATHS = "/health,/ready,/.well-known,/auth/refresh,/login"
+# High-confidence decoy/lure routes that always silently shunt invalid or missing credentials
+LURE_PATHS = "/api/v1/export/records,/api/v1/internal/keys,/api/v1/admin/ledger"
+# Return RFC 6750 401 Unauthorized on expired/invalid Bearer tokens for non-lure routes ("false" for silent 200 OK shunt)
+AUTH_401_ON_EXPIRED = "true"
+# Sandbox upstream timeout in milliseconds before failing closed to the embedded polymorphic decoy
+SANDBOX_TIMEOUT_MS = "6000"
+
+[env.local.vars]
+# Local development defaults (override SANDBOX_URL and secrets in .dev.vars or via `wrangler secret put --env local`)
+SANDBOX_URL = "https://sandbox.getoubliette.com"
+PASS_THROUGH_PATHS = "/health,/ready,/.well-known,/auth/refresh,/login"
+LURE_PATHS = "/api/v1/export/records,/api/v1/internal/keys,/api/v1/admin/ledger"
+AUTH_401_ON_EXPIRED = "true"
+SANDBOX_TIMEOUT_MS = "4500"
+
+# Required Secrets for production (DO NOT commit plaintext secrets into wrangler.toml):
+#   npx wrangler secret put OUBLIETTE_BEARER_TOKEN
+#   npx wrangler secret put AUTHORIZED_TOKENS
+#   npx wrangler secret put SISU_TENANT_KEY
+#   npx wrangler secret put OUBLIETTE_CURSOR_SECRET
